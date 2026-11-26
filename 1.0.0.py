@@ -65,7 +65,6 @@ def V_g_dd_fcc(g_dd, g_dd_mag, V_of_mag_g_d, considered_form_factors):
 
 #create matrix of g_dd s
 def matrix_g_dd(gs):
-    #g_dd = np.zeros((len(gs),len(gs)))
     g_dd = []
     g_dd_mag = []
     for i in range(len(gs)):
@@ -77,8 +76,6 @@ def matrix_g_dd(gs):
             row.append(val)
         g_dd.append(row)
         g_dd_mag.append(row_mag_sq)
-    '''print(np.array(g_dd))
-    print(np.array(g_dd_mag))'''
     return np.array(g_dd), np.array(g_dd_mag)
 
 V_of_mag = [[3,0],[8,0],[11,0]] #for free electron
@@ -91,10 +88,6 @@ k_K = np.array([0.75,0.75,0])#*2*np.pi/A_si
 
 g, n_2 = find_gs(-2,3,125)
 first_vectors = find_unique(g,n_2,3)
-#print(first_vectors)
-print()
-#print(matrix_g_dd(first_vectors)[0])
-#print(V_g_dd_fcc(g_dd, g_dd_mag, V_of_mag_g_d, considered_form_factors))
 
 
 def energy_matrix(gs, k):
@@ -111,9 +104,6 @@ def energy_matrix(gs, k):
         M.append(M_row)
     return np.array(M)
 
-#print(energy_matrix(first_vectors,k_L))
-
-
 def energy_e_vals(M):
     return np.linalg.eigvalsh(M)
 
@@ -126,15 +116,10 @@ def vals_for_a_k(k,A):
     return energy_e_vals(M)
 #print(vals_for_a_k(k_L,A_si))
 
-'''plt.figure(figsize=(5,4))
-xs = [np.sqrt((k_L[0])**2 + k_L[1]**2 + k_L[2]**2)] * 15
-plt.scatter(xs, vals_for_a_k(k_L,A_si))
-plt.show()'''
 
-
-def e_vals_between_ks(k1,k2,A):
+def e_vals_between_ks(k1,k2,A,num_pts):
     #ks = np.linspace(0,2*np.pi/A,200)
-    ks = np.linspace(0,1,200)
+    ks = np.linspace(0,1,num_pts)
     print(ks)
     energies = []
     for i in ks:
@@ -145,18 +130,6 @@ def e_vals_between_ks(k1,k2,A):
         energies.append(energies_for_k_vector)
     #print(energies)
     return ks, energies
-    '''interval = 2*np.pi/(A * 200)
-    ks = []
-    energies = []
-    for i in range(200):
-
-        k =  i*interval*k1
-        #print(np.sqrt(k[0]**2 + k[1]**2 + k[2]**2))
-        ks.append([np.sqrt(k[0]**2 + k[1]**2 + k[2]**2)]*15)
-        #ks.append()
-        energies.append(vals_for_a_k(k,A))
-    return ks, energies'''
-
 
 
 k_vals = [k_L,k_lambda,k_X, k_K]
@@ -169,21 +142,16 @@ plt.xlabel('k') # axis labels and units
 plt.ylabel('Energy (eV)')
 #plt.show()
 
-lam_to_L_x, lam_to_L_y = e_vals_between_ks(k_lambda,k_L,A_si)
-lam_to_L_xs = []
-for i in lam_to_L_x:
-    lam_to_L_xs.append([i]*15)
-#print(len(lam_to_L_xs),len(lam_to_L_y))
-#plt.figure(figsize =(5,4))
-#for xe, ye in zip(lam_to_L_x, lam_to_L_y):
-#    plt.scatter([xe] * len(ye), ye)
-#    print([xe]*len(ye))
-#    print(ye)#
-for i in range(len(lam_to_L_x)):
-    #print([lam_to_L_y[i]])
-    plt.scatter([lam_to_L_x[i]]*15, lam_to_L_y[len(lam_to_L_x)-i-1],s=2,color='blue')
-    #plt.show()
+lam_to_L_x, lam_to_L_y = e_vals_between_ks(k_lambda,k_L,A_si,400)
 
-#plt.scatter(lam_to_L_xs,lam_to_L_y)
-#plt.scatter()
+lam_to_X_x, lam_to_X_y = e_vals_between_ks(k_lambda,k_X, A_si,300)
+
+for i in range(len(lam_to_L_x)):
+    plt.scatter([lam_to_L_x[i]*0.75]*15, lam_to_L_y[len(lam_to_L_x)-i-1],s=2,color='deeppink')
+    #plt.show()
+indent = lam_to_L_x[-1]*0.75
+for i in range(len(lam_to_X_x)):
+    plt.scatter([lam_to_X_x[i] +indent]*15, lam_to_X_y[i],s=2,color='deeppink')
+
+plt.xticks([0,indent,lam_to_X_x[-1]+indent],['L','\u0393','X'])
 plt.show()
