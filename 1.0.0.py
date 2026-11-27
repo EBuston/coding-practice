@@ -2,7 +2,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 from scipy.linalg import ishermitian
 global h_bar, m_e, e
-h_bar = 1.054572*10**(-34)
+#h_bar = 1.054572*10**(-34) # in J s
+h_bar = 6.582119569 * 10**(-16) #eV s
 m_e = 9.109384*10**(-31)
 e = 1.6*10**(-19)
 A_si = 5.43*10**(-10)
@@ -86,8 +87,8 @@ k_L = np.array([0.5, 0.5, 0.5])#*2*np.pi/A_si #trial setting for vector k
 k_X = np.array([1,0,0])#*2*np.pi/A_si
 k_K = np.array([0.75,0.75,0])#*2*np.pi/A_si
 
-g, n_2 = find_gs(-2,3,125)
-first_vectors = find_unique(g,n_2,3)
+'''g, n_2 = find_gs(-2,3,125)
+first_vectors = find_unique(g,n_2,3)'''
 
 
 def energy_matrix(gs, k):
@@ -120,38 +121,39 @@ def vals_for_a_k(k,A):
 def e_vals_between_ks(k1,k2,A,num_pts):
     #ks = np.linspace(0,2*np.pi/A,200)
     ks = np.linspace(0,1,num_pts)
-    print(ks)
+    #print(ks)
     energies = []
     for i in ks:
         k_vector = k2 * i
-        print(k_vector)
+        #print(k_vector)
         energies_for_k_vector = vals_for_a_k(k_vector,A)
-        print(energies_for_k_vector)
+        #print(energies_for_k_vector)
         energies.append(energies_for_k_vector)
     #print(energies)
     return ks, energies
 
 
 k_vals = [k_L,k_lambda,k_X, k_K]
-plt.figure(figsize=(5,4))
-'''for i in range(4):
-    xs = [np.sqrt((k_vals[i][0])**2 + k_vals[i][1]**2 + k_vals[i][2]**2)] * 15
-    plt.scatter(xs, vals_for_a_k(k_vals[i],A_si),marker = 'x')'''
 
-plt.xlabel('k') # axis labels and units
-plt.ylabel('Energy (eV)')
-#plt.show()
+def display_free_electron_band_structure_energies():
+    plt.figure(figsize=(5,4))
+    plt.title('Free electron model')
+    plt.xlabel('k') # axis labels and units
+    plt.ylabel('Energy (eV)')
 
-lam_to_L_x, lam_to_L_y = e_vals_between_ks(k_lambda,k_L,A_si,400)
+    lam_to_L_x, lam_to_L_y = e_vals_between_ks(k_lambda,k_L,A_si,400)
 
-lam_to_X_x, lam_to_X_y = e_vals_between_ks(k_lambda,k_X, A_si,300)
+    lam_to_X_x, lam_to_X_y = e_vals_between_ks(k_lambda,k_X, A_si,300)
 
-for i in range(len(lam_to_L_x)):
-    plt.scatter([lam_to_L_x[i]*0.75]*15, lam_to_L_y[len(lam_to_L_x)-i-1],s=2,color='deeppink')
-    #plt.show()
-indent = lam_to_L_x[-1]*0.75
-for i in range(len(lam_to_X_x)):
-    plt.scatter([lam_to_X_x[i] +indent]*15, lam_to_X_y[i],s=2,color='deeppink')
+    for i in range(len(lam_to_L_x)):
+        plt.scatter([lam_to_L_x[i]*0.75]*15, lam_to_L_y[len(lam_to_L_x)-i-1],s=2,color='deeppink')
+        #plt.show()
+    indent = lam_to_L_x[-1]*0.75
+    for i in range(len(lam_to_X_x)):
+        plt.scatter([lam_to_X_x[i] +indent]*15, lam_to_X_y[i],s=2,color='deeppink')
 
-plt.xticks([0,indent,lam_to_X_x[-1]+indent],['L','\u0393','X'])
-plt.show()
+    plt.xticks([0,indent,lam_to_X_x[-1]+indent],['L','\u0393','X'])
+    plt.show()
+
+
+display_free_electron_band_structure_energies()
