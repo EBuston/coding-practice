@@ -1,5 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
+from tabulate import tabulate
 from scipy.linalg import ishermitian
 global h_bar, m_e, e
 #h_bar = 1.054572*10**(-34) # in J s
@@ -39,7 +40,7 @@ def find_unique(g, n_2, num_lowest_n_2s):
     #print(unique[0:num_lowest_n_2s])
     return np.array(first)
 
-def V_g_dd_fcc(g_dd, g_dd_mag, V_of_mag_g_d, considered_form_factors):
+def V_g_dd_fcc(g_dd, g_dd_mag, V_of_mag_g_d):
     #function to set up the V_g'' = V_(g-g') terms in the NxN matrix employing N lowest magnitude RLVs 
     #this only works for fcc lattices like Si, not GaAr, for which another function must be used
     # currently doesn't take into account filtering out g'' with certain magnitudes
@@ -79,7 +80,8 @@ def matrix_g_dd(gs):
         g_dd_mag.append(row_mag_sq)
     return np.array(g_dd), np.array(g_dd_mag)
 
-V_of_mag = [[3,0],[8,0],[11,0]] #for free electron
+V_of_mag_free = [[3,0],[8,0],[11,0]] #for free electron
+V_of_mag_ff = [[3,-3.04768],[8,0.74831],[11,0.97961]] # in units of eV
 considered_form_factors_Si = [3,8,11] #considered form factors V3, V8, V11
 #different values of k
 k_lambda = np.array([0,0,0])#*2*np.pi/A_si
@@ -108,17 +110,17 @@ def energy_matrix(gs, k):
 def energy_e_vals(M):
     return np.linalg.eigvalsh(M)
 
-def vals_for_a_k(k,A):
+def vals_for_a_k(k,A,V_of_mag):
     g, n_2 = find_gs(-2,3,125)
     first_vectors = find_unique(g,n_2,3)
     g_dd, g_dd_mag = matrix_g_dd(first_vectors)
-    V_g_dd_vals = V_g_dd_fcc(g_dd,g_dd_mag, V_of_mag, considered_form_factors_Si)
+    V_g_dd_vals = V_g_dd_fcc(g_dd,g_dd_mag, V_of_mag)
     M = energy_matrix(first_vectors,k)
     return energy_e_vals(M)
 #print(vals_for_a_k(k_L,A_si))
 
 
-def e_vals_between_ks(k1,k2,A,num_pts):
+def e_vals_between_ks(k1,k2,A,num_pts, V_of_mag):
     #ks = np.linspace(0,2*np.pi/A,200)
     ks = np.linspace(0,1,num_pts)
     #print(ks)
@@ -126,7 +128,7 @@ def e_vals_between_ks(k1,k2,A,num_pts):
     for i in ks:
         k_vector = k2 * i
         #print(k_vector)
-        energies_for_k_vector = vals_for_a_k(k_vector,A)
+        energies_for_k_vector = vals_for_a_k(k_vector,A,V_of_mag)
         #print(energies_for_k_vector)
         energies.append(energies_for_k_vector)
     #print(energies)
@@ -141,9 +143,9 @@ def display_free_electron_band_structure_energies():
     plt.xlabel('k') # axis labels and units
     plt.ylabel('Energy (eV)')
 
-    lam_to_L_x, lam_to_L_y = e_vals_between_ks(k_lambda,k_L,A_si,400)
+    lam_to_L_x, lam_to_L_y = e_vals_between_ks(k_lambda,k_L,A_si,400,V_of_mag_free)
 
-    lam_to_X_x, lam_to_X_y = e_vals_between_ks(k_lambda,k_X, A_si,300)
+    lam_to_X_x, lam_to_X_y = e_vals_between_ks(k_lambda,k_X, A_si,300,V_of_mag_free)
 
     for i in range(len(lam_to_L_x)):
         plt.scatter([lam_to_L_x[i]*0.75]*15, lam_to_L_y[len(lam_to_L_x)-i-1],s=2,color='deeppink')
@@ -155,5 +157,18 @@ def display_free_electron_band_structure_energies():
     plt.xticks([0,indent,lam_to_X_x[-1]+indent],['L','\u0393','X'])
     plt.show()
 
+def table_of_results_free_electron(k_L,k_lambda,k_X,k_K,A_si):
+    a = [
+        ['k_L', vals_for_a_k(k_L,A_si,V_of_mag_free)],
+        ['k_lambda', vals_for_a_k(k_lambda,A_si,V_of_mag_free)],
+        ['k_X', vals_for_a_k(k_X,A_si,V_of_mag_free)],
+        ['k_K', vals_for_a_k(k_X,A_si,V_of_mag_free)] 
+    ]
+
+    # create header
+    headers = ["Vector", "Energy Eigenvalues"]
+
+    print(tabulate(a, headers=headers, tablefmt="grid"))
 
 display_free_electron_band_structure_energies()
+table_of_results_free_electron(k_L,k_lambda,k_X,k_K,A_si)
