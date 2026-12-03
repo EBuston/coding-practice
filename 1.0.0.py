@@ -2,11 +2,14 @@ import numpy as np
 import matplotlib.pyplot as plt
 from tabulate import tabulate
 from scipy.linalg import ishermitian
+import scipy.constants as const
 global h_bar, m_e, e
-#h_bar = 1.054572*10**(-34) # in J s
-h_bar = 6.582119569 * 10**(-16) #eV s
-m_e = 9.109384*10**(-31)
-e = 1.6*10**(-19)
+h_bar = 1.054572*10**(-34) # in J s
+#h_bar = 6.582119569 * 10**(-16) #eV s
+#m_e = 9.109384*10**(-31)
+m_e = const.m_e
+e = const.e
+#e = 1.6*10**(-19)
 A_si = 5.43*10**(-10)
 
 def find_gs(min, max, total_vectors):
@@ -139,7 +142,7 @@ k_vals = [k_L,k_lambda,k_X, k_K]
 
 def display_free_electron_band_structure_energies():
     plt.figure(figsize=(5,4))
-    plt.title('Free electron model')
+    #plt.title('Free electron model')
     plt.xlabel('k') # axis labels and units
     plt.ylabel('Energy (eV)')
 
@@ -148,13 +151,14 @@ def display_free_electron_band_structure_energies():
     lam_to_X_x, lam_to_X_y = e_vals_between_ks(k_lambda,k_X, A_si,300,V_of_mag_free)
 
     for i in range(len(lam_to_L_x)):
-        plt.scatter([lam_to_L_x[i]*0.75]*15, lam_to_L_y[len(lam_to_L_x)-i-1],s=2,color='deeppink')
+        plt.scatter([lam_to_L_x[i]*0.75]*15, lam_to_L_y[len(lam_to_L_x)-i-1],s=0.2,color='darkmagenta')
         #plt.show()
     indent = lam_to_L_x[-1]*0.75
     for i in range(len(lam_to_X_x)):
-        plt.scatter([lam_to_X_x[i] +indent]*15, lam_to_X_y[i],s=2,color='deeppink')
+        plt.scatter([lam_to_X_x[i] +indent]*15, lam_to_X_y[i],s=0.2,color='darkmagenta')
 
     plt.xticks([0,indent,lam_to_X_x[-1]+indent],['L','\u0393','X'])
+    #plt.axline()
     plt.show()
 
 def table_of_results_free_electron(k_L,k_lambda,k_X,k_K,A_si):
@@ -162,7 +166,7 @@ def table_of_results_free_electron(k_L,k_lambda,k_X,k_K,A_si):
         ['k_L', vals_for_a_k(k_L,A_si,V_of_mag_free)],
         ['k_lambda', vals_for_a_k(k_lambda,A_si,V_of_mag_free)],
         ['k_X', vals_for_a_k(k_X,A_si,V_of_mag_free)],
-        ['k_K', vals_for_a_k(k_X,A_si,V_of_mag_free)] 
+        ['k_K', vals_for_a_k(k_K,A_si,V_of_mag_free)] 
     ]
 
     # create header
@@ -170,5 +174,29 @@ def table_of_results_free_electron(k_L,k_lambda,k_X,k_K,A_si):
 
     print(tabulate(a, headers=headers, tablefmt="grid"))
 
+#table_of_results_free_electron(k_L,k_lambda,k_X,k_K,A_si)
 display_free_electron_band_structure_energies()
-table_of_results_free_electron(k_L,k_lambda,k_X,k_K,A_si)
+
+
+def display_band_structure_energies():
+    plt.figure(figsize=(5,4))
+    plt.title('model')
+    plt.xlabel('k') # axis labels and units
+    plt.ylabel('Energy (eV)')
+
+    lam_to_L_x, lam_to_L_y = e_vals_between_ks(k_lambda,k_L,A_si,400,V_of_mag_ff)
+
+    lam_to_X_x, lam_to_X_y = e_vals_between_ks(k_lambda,k_X, A_si,300,V_of_mag_ff)
+
+    for i in range(len(lam_to_L_x)):
+        plt.scatter([lam_to_L_x[i]*0.75]*15, lam_to_L_y[len(lam_to_L_x)-i-1],s=0.2,color='darkmagenta')
+        #plt.show()
+    indent = lam_to_L_x[-1]*0.75
+    for i in range(len(lam_to_X_x)):
+        plt.scatter([lam_to_X_x[i] +indent]*15, lam_to_X_y[i],s=0.2,color='darkmagenta')
+
+    plt.xticks([0,indent,lam_to_X_x[-1]+indent],['L','\u0393','X'])
+    #plt.axline()
+    plt.show()
+
+#display_band_structure_energies()
