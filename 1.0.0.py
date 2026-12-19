@@ -96,34 +96,50 @@ k_K = np.array([0.75,0.75,0])#*2*np.pi/A_si
 first_vectors = find_unique(g,n_2,3)'''
 
 
-def energy_matrix(gs, k):
+def energy_matrix(gs, k,use_g):
     M = []
-    for i in range(len(gs)):
-        M_row = []
-        for j in range(len(gs)):
-            if i==j:
-                vector_mag_sq = ((k[0]+gs[i][0])**2 + (k[1]+gs[i][1])**2 + (k[2]+gs[i][2])**2) * ((2*np.pi/A_si)**2)
-                element = ((h_bar**2)/(2*m_e*e)) * vector_mag_sq
-            else:
-                element = 0
-            M_row.append(element)
-        M.append(M_row)
+    if use_g:
+        for i in range(len(gs)):
+            M_row = []
+            for j in range(len(gs)):
+                if i==j:
+                    vector_mag_sq = ((k[0]+gs[i][0])**2 + (k[1]+gs[i][1])**2 + (k[2]+gs[i][2])**2) * ((2*np.pi/A_si)**2)
+                    element = ((h_bar**2)/(2*m_e*e)) * vector_mag_sq
+                else:
+                    element = 0
+                M_row.append(element)
+            M.append(M_row)
+    else:
+        for i in range(len(gs)):
+            M_row = []
+            for j in range(len(gs)):
+                if i==j:
+                    vector_mag_sq = ((k[0]+gs[0])**2 + (k[1]+gs[1])**2 + (k[2]+gs[2])**2) * ((2*np.pi/A_si)**2)
+                    element = ((h_bar**2)/(2*m_e*e)) * vector_mag_sq
+                else:
+                    element = 0
+                M_row.append(element)
+            M.append(M_row)
     return np.array(M)
 
 def energy_e_vals(M):
     return np.linalg.eigvalsh(M)
 
-def vals_for_a_k(k,A,V_of_mag):
-    g, n_2 = find_gs(-2,3,125)
-    first_vectors = find_unique(g,n_2,3)
-    g_dd, g_dd_mag = matrix_g_dd(first_vectors)
-    V_g_dd_vals = V_g_dd_fcc(g_dd,g_dd_mag, V_of_mag)
-    M = energy_matrix(first_vectors,k)
+def vals_for_a_k(k,A,V_of_mag,use_g):
+    if use_g:
+        g, n_2 = find_gs(-2,3,125)
+        first_vectors = find_unique(g,n_2,3)
+        g_dd, g_dd_mag = matrix_g_dd(first_vectors)
+        V_g_dd_vals = V_g_dd_fcc(g_dd,g_dd_mag, V_of_mag)
+        M = energy_matrix(first_vectors,k,use_g)
+    else:
+        gs = [0,0,0]
+        M = energy_matrix(gs,k,use_g)
     return energy_e_vals(M)
 #print(vals_for_a_k(k_L,A_si))
 
 
-def e_vals_between_ks(k1,k2,A,num_pts, V_of_mag):
+def e_vals_between_ks(k1,k2,A,num_pts, V_of_mag,use_g):
     #ks = np.linspace(0,2*np.pi/A,200)
     ks = np.linspace(0,1,num_pts)
     #print(ks)
@@ -131,12 +147,20 @@ def e_vals_between_ks(k1,k2,A,num_pts, V_of_mag):
     for i in ks:
         k_vector = k2 * i
         #print(k_vector)
-        energies_for_k_vector = vals_for_a_k(k_vector,A,V_of_mag)
+        energies_for_k_vector = vals_for_a_k(k_vector,A,V_of_mag,use_g)
         #print(energies_for_k_vector)
         energies.append(energies_for_k_vector)
     #print(energies)
     return ks, energies
 
+def predicted_free_electron_model(k1,k2,num_pts):
+    ks = np.linspace(0,1,num_pts)
+    energies = []
+    for i in ks:
+        k_vector = k2 * i
+        energy_for_k = ((h_bar**2) / (2*m_e*e))* ((k_vector[0])**2 + (k_vector[1])**2 + (k_vector[2])**2) * ((2*np.pi/A_si)**2)
+        energies.append(energy_for_k)
+    return ks,energies
 
 k_vals = [k_L,k_lambda,k_X, k_K]
 
@@ -146,27 +170,34 @@ def display_free_electron_band_structure_energies():
     plt.xlabel('k') # axis labels and units
     plt.ylabel('Energy (eV)')
 
-    lam_to_L_x, lam_to_L_y = e_vals_between_ks(k_lambda,k_L,A_si,400,V_of_mag_free)
+    lam_to_L_x, lam_to_L_y = e_vals_between_ks(k_lambda,k_L,A_si,400,V_of_mag_free,True)
+    lam_to_L_x_predicted, lam_to_L_y_predicted = predicted_free_electron_model(k_lambda,k_L,400)
 
-    lam_to_X_x, lam_to_X_y = e_vals_between_ks(k_lambda,k_X, A_si,300,V_of_mag_free)
+    lam_to_X_x, lam_to_X_y = e_vals_between_ks(k_lambda,k_X, A_si,300,V_of_mag_free,True)
+    lam_to_X_x_predicted, lam_to_X_y_predicted = predicted_free_electron_model(k_lambda,k_X,300)
+    plt.scatter([lam_to_L_x_predicted[0]*0.75],lam_to_L_y_predicted[len(lam_to_L_x_predicted)-1],s=20,color='lightsteelblue',marker='x',label='Predicted free electron model')
+    plt.scatter([lam_to_L_x[0]*0.75]*15, lam_to_L_y[len(lam_to_L_x)-1],s=2,color='darkmagenta',marker='x',label='Calculated free electron model')
 
     for i in range(len(lam_to_L_x)):
-        plt.scatter([lam_to_L_x[i]*0.75]*15, lam_to_L_y[len(lam_to_L_x)-i-1],s=0.2,color='darkmagenta')
+        plt.scatter([lam_to_L_x_predicted[i]*0.75], lam_to_L_y_predicted[len(lam_to_L_x_predicted)-i-1],s=20,color='lightsteelblue',alpha=.3,marker='x')
+        plt.scatter([lam_to_L_x[i]*0.75]*15, lam_to_L_y[len(lam_to_L_x)-i-1],s=2,color='darkmagenta',marker='x')
         #plt.show()
     indent = lam_to_L_x[-1]*0.75
     for i in range(len(lam_to_X_x)):
-        plt.scatter([lam_to_X_x[i] +indent]*15, lam_to_X_y[i],s=0.2,color='darkmagenta')
+        plt.scatter([lam_to_X_x_predicted[i] + indent], lam_to_X_y_predicted[i],s=20,color='lightsteelblue',alpha=.3,marker='x')
+        plt.scatter([lam_to_X_x[i] +indent]*15, lam_to_X_y[i],s=2,color='darkmagenta',marker='x')
 
     plt.xticks([0,indent,lam_to_X_x[-1]+indent],['L','\u0393','X'])
+    plt.legend()
     #plt.axline()
     plt.show()
 
 def table_of_results_free_electron(k_L,k_lambda,k_X,k_K,A_si):
     a = [
-        ['k_L', vals_for_a_k(k_L,A_si,V_of_mag_free)],
-        ['k_lambda', vals_for_a_k(k_lambda,A_si,V_of_mag_free)],
-        ['k_X', vals_for_a_k(k_X,A_si,V_of_mag_free)],
-        ['k_K', vals_for_a_k(k_K,A_si,V_of_mag_free)] 
+        ['k_L', vals_for_a_k(k_L,A_si,V_of_mag_free,True)],
+        ['k_lambda', vals_for_a_k(k_lambda,A_si,V_of_mag_free,True)],
+        ['k_X', vals_for_a_k(k_X,A_si,V_of_mag_free,True)],
+        ['k_K', vals_for_a_k(k_K,A_si,V_of_mag_free,True)] 
     ]
 
     # create header
